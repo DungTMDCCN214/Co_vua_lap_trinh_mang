@@ -16,20 +16,20 @@ public class UserDao {
 
     public UserDao(Database db) { this.db = db; }
 
-    private static final String COLS = "id, username, password_hash, elo, wins, losses, draws";
+    private static final String COLS = "id, username, password, elo, wins, losses, draws";
 
     private static User map(ResultSet rs) throws SQLException {
-        return new User(rs.getInt("id"), rs.getString("username"), rs.getString("password_hash"),
+        return new User(rs.getInt("id"), rs.getString("username"), rs.getString("password"),
                 rs.getInt("elo"), rs.getInt("wins"), rs.getInt("losses"), rs.getInt("draws"));
     }
 
     /** Thêm tài khoản mới. Ném SQLException nếu trùng tên (UNIQUE). */
-    public void create(String username, String passwordHash) throws SQLException {
+    public void create(String username, String password) throws SQLException {
         try (Connection c = db.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                     "INSERT INTO users(username, password_hash, elo) VALUES(?, ?, ?)")) {
+                     "INSERT INTO users(username, password, elo) VALUES(?, ?, ?)")) {
             ps.setString(1, username);
-            ps.setString(2, passwordHash);
+            ps.setString(2, password);
             ps.setInt(3, EloCalculator.DEFAULT_ELO);
             ps.executeUpdate();
         }

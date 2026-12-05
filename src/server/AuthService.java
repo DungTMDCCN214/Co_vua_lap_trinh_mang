@@ -3,13 +3,11 @@ package server;
 import java.sql.SQLException;
 import java.util.regex.Pattern;
 
-/** Nghiệp vụ đăng ký / đăng nhập: kiểm tra dữ liệu, băm và so khớp mật khẩu, gọi UserDao. */
+/** Nghiệp vụ đăng ký / đăng nhập: kiểm tra dữ liệu, so khớp mật khẩu, gọi UserDao. */
 public class AuthService {
     /** Tên tài khoản: chữ cái (có dấu tiếng Việt), chữ số, gạch dưới; 3-20 ký tự. Không có '|' và ':' nên an toàn với giao thức. */
     private static final Pattern USERNAME = Pattern.compile("^[\\p{L}\\p{N}_]{3,20}$");
     private static final int MIN_PASSWORD = 6, MAX_PASSWORD = 64;
-    /** Băm giả để đăng nhập tên không tồn tại cũng tốn thời gian như tên có thật (chống dò tên tài khoản qua thời gian phản hồi). */
-    private static final String DUMMY_HASH = PasswordHasher.hash("dummy-password");
 
     /** Kết quả trả về cho ClientHandler. */
     public static final class Result {
@@ -41,7 +39,7 @@ public class AuthService {
         try {
             if (users.exists(username)) return Result.fail("Tên đăng nhập đã tồn tại");
             try {
-                users.create(username, PasswordHasher.hash(password));
+                users.create(username, password);
             } catch (SQLException e) {
                 // Hai người đăng ký cùng tên cùng lúc: một người thua ở ràng buộc UNIQUE
                 if (users.exists(username)) return Result.fail("Tên đăng nhập đã tồn tại");
@@ -58,8 +56,7 @@ public class AuthService {
     public Result login(String username, String password) {
         try {
             User u = users.findByUsername(username);
-            boolean ok = PasswordHasher.verify(password, u != null ? u.getPasswordHash() : DUMMY_HASH);
-            if (u == null || !ok) return Result.fail("Sai tên đăng nhập hoặc mật khẩu");
+            if (u == null || !password.equals(u.getPassword())) return Result.fail("Sai tên đăng nhập hoặc mật khẩu");
             return Result.ok(u);
         } catch (SQLException e) {
             System.err.println("[Server] Lỗi CSDL khi đăng nhập: " + e.getMessage());

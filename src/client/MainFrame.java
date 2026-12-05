@@ -153,9 +153,6 @@ public final class MainFrame {
                 login.setBusy(false);
                 login.showRegisterError(arg(p, 1, "Đăng ký thất bại."));
                 break;
-            case Protocol.WAITING:
-                lobby.setSearching(true);
-                break;
             case Protocol.MATCH_FOUND: {
                 if (p.length < 3) return;
                 boolean blitz = p.length >= 5 && Protocol.BLITZ.equals(p[4]);

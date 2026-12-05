@@ -4,14 +4,14 @@ package server;
 public class User {
     private final int id;
     private final String username;
-    private final String passwordHash;
+    private final String password;
     private final int elo;
     private final int wins, losses, draws;
 
-    public User(int id, String username, String passwordHash, int elo, int wins, int losses, int draws) {
+    public User(int id, String username, String password, int elo, int wins, int losses, int draws) {
         this.id = id;
         this.username = username;
-        this.passwordHash = passwordHash;
+        this.password = password;
         this.elo = elo;
         this.wins = wins;
         this.losses = losses;
@@ -20,7 +20,7 @@ public class User {
 
     public int getId() { return id; }
     public String getUsername() { return username; }
-    public String getPasswordHash() { return passwordHash; }
+    public String getPassword() { return password; }
     public int getElo() { return elo; }
     public int getWins() { return wins; }
     public int getLosses() { return losses; }

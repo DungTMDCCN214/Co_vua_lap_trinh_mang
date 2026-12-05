@@ -23,19 +23,19 @@ public final class LobbyPanel implements LobbyView.Listener {
     @Override
     public void onFindMatch() {
         frame.send(Protocol.FIND_MATCH);
-        setSearching(true);
+        view.setSearchMode(LobbyView.SearchMode.NORMAL);
     }
 
     @Override
     public void onFindBlitzMatch() {
         frame.send(Protocol.build(Protocol.FIND_MATCH, Protocol.BLITZ));
-        setSearching(true);
+        view.setSearchMode(LobbyView.SearchMode.BLITZ);
     }
 
     @Override
     public void onCancelMatch() {
         frame.send(Protocol.CANCEL_FIND);
-        setSearching(false);
+        view.setSearchMode(LobbyView.SearchMode.NONE);
     }
 
     @Override
@@ -157,14 +157,10 @@ public final class LobbyPanel implements LobbyView.Listener {
 
     public void onMatchFound() {
         view.dismissInviteDialogs();
-        setSearching(false);
+        view.setSearchMode(LobbyView.SearchMode.NONE);
     }
 
     public void showError(String message) {
         view.showError(message);
-    }
-
-    public void setSearching(boolean searching) {
-        view.setSearching(searching);
     }
 }

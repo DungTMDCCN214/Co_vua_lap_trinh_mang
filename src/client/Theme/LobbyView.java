@@ -82,7 +82,9 @@ public final class LobbyView extends JPanel {
     private String currentUsername = "";
     private Integer userElo;
     private int userRank = -1;
-    private boolean isSearching;
+    public enum SearchMode { NONE, NORMAL, BLITZ }
+
+    private SearchMode searchMode = SearchMode.NONE;
     private int profileWins;
     private int profileDraws;
     private int profileLosses;
@@ -310,7 +312,7 @@ public final class LobbyView extends JPanel {
         findNormalBtn.setPreferredSize(new Dimension(0, 44));
         findNormalBtn.addActionListener(e -> {
             if (listener == null) return;
-            if (isSearching) listener.onCancelMatch();
+            if (searchMode == SearchMode.NORMAL) listener.onCancelMatch();
             else listener.onFindMatch();
         });
         JPanel normalCard = createGameModeCard(
@@ -327,7 +329,7 @@ public final class LobbyView extends JPanel {
         findBlitzBtn.setPreferredSize(new Dimension(0, 44));
         findBlitzBtn.addActionListener(e -> {
             if (listener == null) return;
-            if (isSearching) listener.onCancelMatch();
+            if (searchMode == SearchMode.BLITZ) listener.onCancelMatch();
             else listener.onFindBlitzMatch();
         });
         JPanel blitzCard = createGameModeCard(
@@ -1048,21 +1050,18 @@ public final class LobbyView extends JPanel {
         lobbyStatsLabel.setText("Elo hiện tại: " + eloStr + "   ·   Hạng: " + rankStr);
     }
 
-    public void setSearching(boolean searching) {
-        this.isSearching = searching;
-        if (searching) {
-            findNormalBtn.setText("Hủy tìm trận");
-            findBlitzBtn.setText("Hủy tìm trận");
-        } else {
-            findNormalBtn.setText("Tìm cờ thường");
-            findBlitzBtn.setText("Tìm cờ chớp");
-        }
+    public void setSearchMode(SearchMode mode) {
+        searchMode = mode;
+        findNormalBtn.setText(mode == SearchMode.NORMAL ? "Hủy tìm trận" : "Tìm cờ thường");
+        findBlitzBtn.setText(mode == SearchMode.BLITZ ? "Hủy tìm trận" : "Tìm cờ chớp");
+        findNormalBtn.setEnabled(mode != SearchMode.BLITZ);
+        findBlitzBtn.setEnabled(mode != SearchMode.NORMAL);
     }
 
     /** Xóa sạch dữ liệu của phiên hiện tại (đăng xuất / mất kết nối) để lần đăng nhập sau không còn dữ liệu cũ. */
     public void reset() {
         dismissInviteDialogs();
-        setSearching(false);
+        setSearchMode(SearchMode.NONE);
         currentUsername = "";
         userElo = null;
         userRank = -1;
